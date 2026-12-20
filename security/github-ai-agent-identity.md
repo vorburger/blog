@@ -63,6 +63,15 @@ Security aside, there's a big social bonus: **transparency**. When `@vorburger-a
 
 Both blame and credit for everything it posts still go to me (`@vorburger`). Platforms like GitHub don't yet offer first-class personal agent identities out of the box—until they do, a dedicated machine account is about as clean as it gets.
 
+## Respecting Upstream AI Policies
+
+A transparent identity is only half the story—different open-source communities have nuanced, differing rules for AI-assisted contributions. For example, [`NixOS/nixpkgs`'s Automation/AI policy](https://github.com/NixOS/nixpkgs/blob/master/CONTRIBUTING.md#automationai-policy) permits human-reviewed AI-assisted code with an `Assisted-by:` Git commit trailer (explicitly rejecting `Co-authored-by:`), while prohibiting LLM-generated prose in issues, PR descriptions, comments, reviews, and commit bodies. In that case, the agent should provide concise factual bullet points so the human can write in their own words instead of posting directly.
+
+To respect these policies consistently across repositories without repeating instructions in every project, I use a two-part setup:
+
+1. **A public policy registry (`policies.yaml`)** inside [`vorburger-agent/vorburger-agent`](https://github.com/vorburger-agent/vorburger-agent) (linked from its profile `README.md`): human- and machine-readable YAML recording factual repository and organization policies—never a public list of individual users. Because the agent account owns that repository, the agent can update it from any workspace, and maintainers can open an issue or PR there to add their rules or opt out.
+2. **A global Agent Skill (`github-agent/SKILL.md`)** in [`aifiles`](https://github.com/vorburger/aifiles), registered globally across every workspace (including third-party repos like `NixOS/nixpkgs`) via a version-controlled `~/.gemini/config/skills.json` in [`dotfiles`](https://github.com/vorburger/dotfiles). Before posting or preparing commits, the skill tells the agent to check `policies.yaml`—and if a repository isn't listed yet, inspect its `CONTRIBUTING.md`, `AI_POLICY.md`, and PR template first and offer to record what it found.
+
 ## Going Further (Local Hardening)
 
 If you're curious how I actually store, inject, and monitor the machine account's PAT without leaving plaintext tokens on disk (and why I removed the `gh` CLI entirely on my machines), see the companion post and reference docs:
