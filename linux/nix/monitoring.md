@@ -1,5 +1,5 @@
 ---
-image: "/images/linux/nix/monitoring.jpg"
+image: "/images/linux/nix/nixos-monitoring-home.png"
 title: "Declarative NixOS Monitoring and Alerting with Prometheus, Grafana, and ntfy"
 date: 2026-12-20
 tags: ["linux", "nix", "monitoring"]
@@ -25,9 +25,7 @@ Instead of clicking around in the Grafana UI (or drowning in giant generic dashb
 
 #### Home
 
-Health summary strip, compute, network, storage overview, and uptime panels:
-
-![Grafana Home dashboard showing the health strip, compute, network, storage, and uptime panels](/images/linux/nix/nixos-monitoring-home.png)
+Health summary strip, compute, network, storage overview, and uptime panels (shown at the top of this post).
 
 #### Alerts
 
