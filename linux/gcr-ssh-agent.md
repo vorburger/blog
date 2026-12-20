@@ -2,7 +2,7 @@
 title: "SSH failure due to gcr-ssh-agent"
 date: 2026-05-25
 tags: ["linux", "security"]
-image: "/images/ssh-tpm.png"
+image: "/images/security/ssh-tpm.png"
 ---
 
 # SSH failure due to gcr-ssh-agent

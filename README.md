@@ -6,6 +6,7 @@ This is the source code for https://blog3.vorburger.ch - you might want to read 
 
 This contains my public Blog like Notes, including "Trip Reports" and such:
 
+* 2026-12-20 [Declarative NixOS Monitoring and Alerting with Prometheus, Grafana, and ntfy](linux/nix/monitoring.md)
 * 2026-12-19 [Giving My AI Agent Its Own GitHub Identity (Without Giving Up My YubiKey)](security/github-ai-agent-identity.md)
 * 2026-12-19 [Hardening GitHub MCP on NixOS with ragenix and systemd](security/github-mcp-nixos-hardening.md)
 * 2026-05-25 [SSH failure due to gcr-ssh-agent](linux/gcr-ssh-agent.md)

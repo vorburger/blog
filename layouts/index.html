@@ -1,10 +1,19 @@
 {{ define "main" }}
     <div class="news-wall" id="post-list">
-        {{ range (.Paginate (where .Site.RegularPages "Section" "in" (slice "conferences" "finance" "java" "linked-data" "linux" "ml" "networking" "plaintext" "security")).ByDate.Reverse).Pages }}
+        {{- $paginator := .Paginate (where .Site.RegularPages "Section" "in" (slice "conferences" "finance" "java" "linked-data" "linux" "ml" "networking" "plaintext" "security")).ByDate.Reverse -}}
+        {{ range $index, $page := $paginator.Pages }}
         <article class="news-tile">
             <a href="{{ .RelPermalink }}" class="tile-link">
                 {{ if .Params.image }}
-                <img src="{{ .Params.image | relURL }}" class="tile-image" alt="{{ .Title }}">
+                {{- $res := resources.Get (strings.TrimPrefix "/" .Params.image) -}}
+                {{- $isLCP := and (eq $paginator.PageNumber 1) (eq $index 0) -}}
+                {{- $isLazy := not (and (eq $paginator.PageNumber 1) (lt $index 2)) -}}
+                {{- if and $res (ne $res.MediaType.SubType "svg") -}}
+                  {{- $thumb := $res.Fill "640x320 webp q80" -}}
+                <img src="{{ $thumb.RelPermalink }}" class="tile-image" alt="{{ .Title }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}"{{ if $isLCP }} fetchpriority="high"{{ else if $isLazy }} loading="lazy"{{ end }} decoding="async">
+                {{- else -}}
+                <img src="{{ .Params.image | relURL }}" class="tile-image" alt="{{ .Title }}"{{ if $isLCP }} fetchpriority="high"{{ else if $isLazy }} loading="lazy"{{ end }} decoding="async">
+                {{- end -}}
                 {{ else }}
                 <div class="tile-image tile-image-placeholder"></div>
                 {{ end }}

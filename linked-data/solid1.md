@@ -2,7 +2,7 @@
 title: "Solid"
 date: 2024-09-12
 tags: ["linked-data"]
-image: "/images/solid1.png"
+image: "/images/linked-data/solid1.png"
 ---
 
 # Solid

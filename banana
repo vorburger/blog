@@ -1,8 +1,9 @@
-#!/bin/bash
+#!/usr/bin/env bash
 set -e
 
-# banana - A script to generate AI header images for blog posts using Imagen API via curl.
+# banana - A script to generate AI header images for blog posts using the Gemini Interactions API via curl.
 # Usage: ./banana path/to/post.md
+# Optional: BANANA_MODEL=gemini-nano-banana-3 ./banana path/to/post.md
 
 if [ -z "$1" ]; then
     echo "Usage: ./banana <post-path.md>"
@@ -20,15 +21,11 @@ if [ ! -f "$POST_PATH" ]; then
     exit 1
 fi
 
-# Ensure the output directory exists
-mkdir -p static/images/
+MODEL="${BANANA_MODEL:-gemini-nano-banana-2.1}"
 
-# Construct the image path
-FILE_BASENAME=$(basename "$POST_PATH" .md)
-IMAGE_FILENAME="${FILE_BASENAME}.png"
-IMAGE_PATH="static/images/${IMAGE_FILENAME}"
-# Relative URL for the YAML frontmatter
-IMAGE_URL="/images/${IMAGE_FILENAME}"
+# Construct the image path mirroring the post's relative directory
+POST_REL="${POST_PATH#./}"
+POST_NO_EXT="${POST_REL%.md}"
 
 # Create a prompt based on the entire blog post content
 POST_CONTENT=$(cat "$POST_PATH")
@@ -36,33 +33,50 @@ PROMPT="A cool, Sci-Fi-ish banner for a blog post. Bright colors, positive atmos
 
 $POST_CONTENT"
 
-echo "Generating banner image (16:9, 1408x768) based on the content of $POST_PATH..."
+echo "Generating banner image (16:9, 1K / 1376x768 with $MODEL) based on the content of $POST_PATH..."
 
-# Call the Imagen API
-# Note: Using the model version provided in your snippet. If it fails, you might need imagen-3.0-generate-001.
+# Call the Gemini Interactions API
 if ! RESPONSE=$(curl -sS --fail-with-body -X POST \
-    "https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict" \
+    "https://generativelanguage.googleapis.com/v1beta/interactions" \
     -H "x-goog-api-key: $GEMINI_API_KEY" \
     -H "Content-Type: application/json" \
-    -d "$(jq -n --arg prompt "$PROMPT" '{
-        instances: [
-          {
-            prompt: $prompt
-          }
-        ],
-        parameters: {
-          sampleCount: 1,
-          aspectRatio: "16:9",
-          imageSize: "1K"
+    -H "Api-Revision: 2026-05-20" \
+    -d "$(jq -n --arg model "$MODEL" --arg prompt "$PROMPT" '{
+        model: $model,
+        input: $prompt,
+        response_format: {
+          type: "image",
+          aspect_ratio: "16:9",
+          image_size: "1K"
         }
       }')"); then
-    echo "Error: Imagen API request failed"
+    echo "Error: Gemini Interactions API request failed"
     echo "$RESPONSE"
     exit 1
 fi
 
-# Extract the base64 image from the first prediction and decode it
-echo "$RESPONSE" | jq -r '.predictions[0].bytesBase64Encoded' | base64 -d > "$IMAGE_PATH"
+# Extract the last generated image block from the Interactions steps array
+IMAGE_JSON=$(printf '%s' "$RESPONSE" | jq -c '[.steps[]? | select(.type == "model_output") | .content[]? | select(.type == "image" and .data != null)] | last // empty')
+if [ -z "$IMAGE_JSON" ]; then
+    echo "Error: No image returned in API response" >&2
+    printf '%s\n' "$RESPONSE" >&2
+    exit 1
+fi
+
+MIME_TYPE=$(printf '%s' "$IMAGE_JSON" | jq -r '.mime_type // "image/png"')
+case "$MIME_TYPE" in
+    image/jpeg|image/jpg) EXT="jpg" ;;
+    image/webp) EXT="webp" ;;
+    *) EXT="png" ;;
+esac
+
+IMAGE_PATH="static/images/${POST_NO_EXT}.${EXT}"
+# Relative URL for the YAML frontmatter
+IMAGE_URL="/images/${POST_NO_EXT}.${EXT}"
+mkdir -p "$(dirname "$IMAGE_PATH")"
+
+# Decode the base64 image data and save it
+printf '%s' "$IMAGE_JSON" | jq -r '.data' | base64 -d > "$IMAGE_PATH"
 
 echo "Success! Image saved to $IMAGE_PATH"
 

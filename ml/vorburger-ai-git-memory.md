@@ -2,7 +2,7 @@
 title: "Vorburger.ch AI Git Memory `aifiles`"
 date: 2025-10-11
 tags: ["ml"]
-image: "/images/vorburger-ai-git-memory.png"
+image: "/images/ml/vorburger-ai-git-memory.png"
 ---
 
 # Vorburger.ch AI Git Memory `aifiles`

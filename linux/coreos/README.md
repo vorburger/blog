@@ -2,7 +2,7 @@
 title: "Exploring Fedora CoreOS"
 date: 2021-04-12
 tags: ["linux"]
-image: "/images/README.png"
+image: "/images/linux/coreos/README.png"
 ---
 
 # Exploring Fedora CoreOS

@@ -33,6 +33,10 @@ module:
       target: "layouts"
     - source: "static"
       target: "static"
+    - source: "static/images"
+      target: "assets/images"
+    - source: "static/css"
+      target: "assets/css"
     - source: "archetypes"
       target: "archetypes"
 

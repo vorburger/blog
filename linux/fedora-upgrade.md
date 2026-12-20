@@ -2,7 +2,7 @@
 title: "Fedora Upgrades"
 date: 2022-10-01
 tags: ["linux"]
-image: "/images/fedora-upgrade.png"
+image: "/images/linux/fedora-upgrade.png"
 ---
 
 # Fedora Upgrades

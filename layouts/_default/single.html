@@ -4,7 +4,8 @@
         <div class="date">{{ .Date.Format "January 2, 2006" }}</div>
         
         {{ if .Params.image }}
-        <img src="{{ .Params.image | relURL }}" class="post-image" alt="{{ .Title }} image">
+        {{- $heroRes := resources.Get (strings.TrimPrefix "/" .Params.image) -}}
+        <img src="{{ .Params.image | relURL }}" class="post-image" alt="{{ .Title }} image"{{ with $heroRes }} width="{{ .Width }}" height="{{ .Height }}"{{ end }} fetchpriority="high" decoding="async">
         {{ end }}
 
         <div class="tag-list">
@@ -13,8 +14,9 @@
             {{ end }}
         </div>
 
+        {{- $renderedContent := .Content | replaceRE `(?s)^\s*<h1[^>]*>.*?</h1>\s*` "" -}}
         <div class="content">
-            {{ .Content | replaceRE `(?s)^\s*<h1[^>]*>.*?</h1>\s*` "" | safeHTML }}
+            {{ $renderedContent | safeHTML }}
         </div>
         <div class="post-nav">
             <div class="post-nav-prev">
@@ -34,4 +36,7 @@
             </div>
         </div>
     </article>
+    {{- if strings.Contains $renderedContent "lightbox-link" -}}
+    {{ partial "lightbox.html" . }}
+    {{- end -}}
 {{ end }}

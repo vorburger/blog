@@ -1,7 +1,12 @@
 {{- $href := .Destination -}}
-{{- $isRelativeMdLink := and .Page.File (strings.HasSuffix $href ".md") (not (strings.HasPrefix $href "http")) (not (strings.HasPrefix $href "/")) (not (strings.HasPrefix $href "#")) -}}
-{{- if $isRelativeMdLink -}}
-  {{- $resolved := path.Join .Page.File.Dir $href -}}
-  {{- $href = relref .Page $resolved -}}
+{{- $isRelative := and .Page.File (not (strings.Contains $href ":")) (not (strings.HasPrefix $href "/")) (not (strings.HasPrefix $href "#")) -}}
+{{- if $isRelative -}}
+  {{- if strings.HasSuffix $href ".md" -}}
+    {{- $resolved := path.Join .Page.File.Dir $href -}}
+    {{- $href = relref .Page $resolved -}}
+  {{- else -}}
+    {{- $resolved := path.Join "/" .Page.File.Dir $href -}}
+    {{- $href = $resolved | relURL -}}
+  {{- end -}}
 {{- end -}}
 <a href="{{ $href }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .PlainText | safeHTML }}</a>

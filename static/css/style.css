@@ -255,3 +255,190 @@ footer {
 .post-footer .tag-list {
     margin-top: 0;
 }
+
+/* Inline post images */
+.content img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.content a.lightbox-link {
+    display: block;
+    margin: 1.25rem 0;
+    cursor: zoom-in;
+    border-radius: 8px;
+}
+
+.content a.lightbox-link:hover img,
+.content a.lightbox-link:focus-visible img {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+.content a.lightbox-link:focus-visible {
+    outline: 2px solid #007bff;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .content a.lightbox-link:hover img,
+    .content a.lightbox-link:focus-visible img {
+        transform: scale(1.008);
+    }
+}
+
+/* Native <dialog> lightbox */
+dialog.lightbox {
+    border: none;
+    padding: 0;
+    margin: auto;
+    background: transparent;
+    color: #fff;
+    max-width: 96vw;
+    max-height: 96vh;
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+
+dialog.lightbox:modal {
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+dialog.lightbox[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+dialog.lightbox[open]:not([data-closing]) {
+    opacity: 1;
+}
+
+@starting-style {
+    dialog.lightbox[open]:not([data-closing]) {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    dialog.lightbox {
+        transform: scale(0.92);
+    }
+
+    dialog.lightbox[open]:not([data-closing]) {
+        transform: scale(1);
+    }
+
+    @starting-style {
+        dialog.lightbox[open]:not([data-closing]) {
+            transform: scale(0.92);
+        }
+    }
+}
+
+dialog.lightbox::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+}
+
+dialog.lightbox[open]:not([data-closing])::backdrop {
+    background-color: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+}
+
+@starting-style {
+    dialog.lightbox[open]:not([data-closing])::backdrop {
+        background-color: rgba(0, 0, 0, 0);
+        backdrop-filter: blur(0px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    dialog.lightbox,
+    dialog.lightbox::backdrop {
+        transition-duration: 0.1s;
+    }
+}
+
+.lightbox-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0 0 0.5rem;
+}
+
+.lightbox-open-raw,
+.lightbox-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(20, 20, 24, 0.75);
+    color: #fff;
+    font-size: 1.25rem;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.lightbox-open-raw:hover,
+.lightbox-open-raw:focus-visible,
+.lightbox-close:hover,
+.lightbox-close:focus-visible {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.lightbox-open-raw:focus-visible,
+.lightbox-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.lightbox-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.lightbox-img {
+    max-width: 94vw;
+    max-height: calc(92vh - 4rem);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    cursor: zoom-out;
+}
+
+.lightbox-caption {
+    margin-top: 0.6rem;
+    max-width: 90vw;
+    text-align: center;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: #e5e7eb;
+}

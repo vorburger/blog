@@ -6,3 +6,9 @@ site/
 
 # Nix
 .direnv/
+
+# Lychee
+.lycheecache
+
+# Hugo generated resources
+resources/

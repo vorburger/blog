@@ -1,0 +1,110 @@
+<dialog id="image-lightbox" class="lightbox" closedby="any" aria-label="Enlarged image">
+    <form method="dialog" class="lightbox-controls">
+        <a class="lightbox-open-raw" target="_blank" rel="noopener" aria-label="Open original image in new tab" title="Open full-resolution image in new tab">&#8599;</a>
+        <button type="submit" class="lightbox-close" aria-label="Close enlarged image" autofocus>&times;</button>
+    </form>
+    <figure class="lightbox-figure">
+        <img class="lightbox-img" alt="">
+        <figcaption class="lightbox-caption" hidden></figcaption>
+    </figure>
+</dialog>
+<script>
+(function () {
+    var dialog = document.getElementById('image-lightbox');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+
+    var img = dialog.querySelector('.lightbox-img');
+    var caption = dialog.querySelector('.lightbox-caption');
+    var rawLink = dialog.querySelector('.lightbox-open-raw');
+    var closeBtn = dialog.querySelector('.lightbox-close');
+
+    var supportsDisplayTransition;
+    function canTransitionDisplay() {
+        if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+        if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+            return false;
+        }
+        var probe = document.createElement('div');
+        probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+        document.body.appendChild(probe);
+        getComputedStyle(probe).display;
+        probe.style.display = 'none';
+        supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+        probe.remove();
+        return supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+        return !!(window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisplay());
+    }
+
+    async function closeTopLayer(element) {
+        if (!element.open) return;
+        if (!supportsTopLayerExit()) {
+            element.setAttribute('data-closing', '');
+            var animations = element.getAnimations ? element.getAnimations({ subtree: true }) : [];
+            if (animations.length > 0) {
+                await Promise.race([
+                    Promise.allSettled(animations.map(function (a) { return a.finished; })),
+                    new Promise(function (r) { setTimeout(r, 2000); })
+                ]);
+            }
+            if (!element.hasAttribute('data-closing')) return;
+            element.removeAttribute('data-closing');
+        }
+        element.close();
+    }
+
+    document.addEventListener('click', function (e) {
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        var link = e.target.closest('a.lightbox-link');
+        if (!link) return;
+        e.preventDefault();
+        var alt = link.getAttribute('data-lightbox-alt') || '';
+        img.src = link.href;
+        img.alt = alt;
+        rawLink.href = link.href;
+        caption.textContent = alt;
+        caption.hidden = !alt;
+        dialog.removeAttribute('data-closing');
+        dialog.showModal();
+    });
+
+    img.addEventListener('click', function () {
+        closeTopLayer(dialog);
+    });
+
+    closeBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        closeTopLayer(dialog);
+    });
+
+    dialog.addEventListener('cancel', function (e) {
+        e.preventDefault();
+        closeTopLayer(dialog);
+    });
+
+    dialog.addEventListener('close', function () {
+        dialog.removeAttribute('data-closing');
+        img.removeAttribute('src');
+        img.alt = '';
+        rawLink.removeAttribute('href');
+        caption.textContent = '';
+        caption.hidden = true;
+    });
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        var outside = function (e) {
+            var r = dialog.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        var pressedOutside = false;
+        dialog.addEventListener('pointerdown', function (e) {
+            pressedOutside = outside(e);
+        });
+        dialog.addEventListener('pointerup', function (e) {
+            if (pressedOutside && outside(e)) closeTopLayer(dialog);
+        });
+    }
+})();
+</script>

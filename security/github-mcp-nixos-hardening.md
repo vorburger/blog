@@ -2,7 +2,7 @@
 title: "Hardening GitHub MCP on NixOS with ragenix and systemd"
 date: 2026-12-19
 tags: ["security", "nix", "ai"]
-image: "/images/github-mcp-nixos-hardening.jpg"
+image: "/images/security/github-mcp-nixos-hardening.jpg"
 ---
 
 # Hardening GitHub MCP on NixOS with ragenix and systemd

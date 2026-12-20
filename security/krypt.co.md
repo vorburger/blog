@@ -2,7 +2,7 @@
 title: "Krypt.co made two-factor easy & secure"
 date: 2021-05-02
 tags: ["security"]
-image: "/images/krypt.co.png"
+image: "/images/security/krypt.co.png"
 ---
 
 # [Krypton](https://krypt.co) made two-factor easy & secure

@@ -1,0 +1,19 @@
+{{- $dest := .Destination -}}
+{{- if strings.Contains $dest ":" -}}
+<img src="{{ $dest }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- else -}}
+  {{- if not (strings.HasPrefix $dest "/") -}}
+    {{- $dest = path.Join "/" .Page.File.Dir $dest -}}
+  {{- end -}}
+  {{- $fullURL := $dest | relURL -}}
+  {{- $res := resources.Get (strings.TrimPrefix "/" $dest) -}}
+  {{- if and $res (ne $res.MediaType.SubType "svg") -}}
+    {{- $display := $res -}}
+    {{- if gt $res.Width 1600 -}}
+      {{- $display = $res.Resize "1600x webp q85" -}}
+    {{- end -}}
+<a href="{{ $fullURL }}" class="lightbox-link" data-lightbox-alt="{{ .Text }}"><img src="{{ $display.RelPermalink }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} width="{{ $display.Width }}" height="{{ $display.Height }}" loading="lazy" decoding="async"></a>
+  {{- else -}}
+<a href="{{ $fullURL }}" class="lightbox-link" data-lightbox-alt="{{ .Text }}"><img src="{{ $fullURL }}" alt="{{ .Text }}"{{ with .Title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async"></a>
+  {{- end -}}
+{{- end -}}

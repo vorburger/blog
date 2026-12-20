@@ -1,25 +1,76 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 # Build script for Michael Vorburger.ch Blog
 
+OFFLINE="${LYCHEE_OFFLINE:-0}"
+for arg in "$@"; do
+  case "$arg" in
+    --offline)
+      OFFLINE=1
+      ;;
+    *)
+      echo "Error: Unknown argument '$arg'." >&2
+      echo "Usage: ./build [--offline]" >&2
+      exit 1
+      ;;
+  esac
+done
+
 rm -rf site/
 
-HUGO_ARGS="--enableGitInfo --gc --minify"
+HUGO_ARGS=(--enableGitInfo --gc --minify)
 
 if command -v hugo >/dev/null 2>&1; then
-    echo HUGO_VERSION="$HUGO_VERSION"
-    echo "Found hugo in PATH, building..."
-    hugo version
-    hugo build $HUGO_ARGS
+  echo "HUGO_VERSION=${HUGO_VERSION:-}"
+  echo "Found hugo in PATH, building..."
+  hugo version
+  hugo build "${HUGO_ARGS[@]}"
 elif command -v nix >/dev/null 2>&1; then
-    echo "hugo not found in PATH, but nix found. Building with nix..."
-    nix run nixpkgs#hugo -- version
-    nix run nixpkgs#hugo -- build $HUGO_ARGS
+  echo "hugo not found in PATH, but nix found. Building with nix..."
+  nix run nixpkgs#hugo -- version
+  nix run nixpkgs#hugo -- build "${HUGO_ARGS[@]}"
 else
-    echo "Error: Neither 'hugo' nor 'nix' was found in your PATH." >&2
-    echo "Please install Hugo (https://gohugo.io/installation/) or Nix (https://nixos.org/download.html)." >&2
-    exit 1
+  echo "Error: Neither 'hugo' nor 'nix' was found in your PATH." >&2
+  echo "Please install Hugo (https://gohugo.io/installation/) or Nix (https://nixos.org/download.html)." >&2
+  exit 1
 fi
 
 echo "Build complete. Output is in the 'site/' directory."
+
+# Validate internal links (including images and fragments) and external links
+LYCHEE_ARGS=(
+  --remap "^https?://blog3\.vorburger\.ch(?:/(.*))?$ file://$PWD/site/\$1"
+  --remap "^https://github\.com/vorburger/blog/edit/main/(.*)$ file://$PWD/\$1"
+)
+if [ "$OFFLINE" = "1" ]; then
+  LYCHEE_ARGS+=(--offline)
+fi
+
+if command -v lychee-site >/dev/null 2>&1; then
+  echo "Validating links in 'site/' with lychee-site..."
+  lychee-site site "${LYCHEE_ARGS[@]}"
+elif command -v lychee >/dev/null 2>&1; then
+  echo "Validating links in 'site/' with lychee..."
+  CACHE_ARGS=(--cache --max-cache-age 1d --cache-exclude-status 400..)
+  if [ "$OFFLINE" = "1" ]; then
+    CACHE_ARGS=(--cache=false)
+  fi
+  lychee \
+    --include-fragments \
+    --index-files index.html \
+    --exclude-all-private \
+    --no-progress \
+    --root-dir "$PWD/site" \
+    "${CACHE_ARGS[@]}" \
+    "${LYCHEE_ARGS[@]}" \
+    site
+elif command -v nix >/dev/null 2>&1; then
+  echo "lychee-site not found in PATH, but nix found. Validating links with nix..."
+  nix run .#lychee-site -- site "${LYCHEE_ARGS[@]}"
+elif [ -n "${CF_PAGES:-}" ]; then
+  echo "Warning: Skipping link validation on Cloudflare Pages (neither 'lychee' nor 'nix' found in PATH)." >&2
+else
+  echo "Error: Neither 'lychee-site', 'lychee', nor 'nix' was found in your PATH." >&2
+  exit 1
+fi

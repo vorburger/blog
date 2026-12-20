@@ -2,7 +2,7 @@
 title: "How to log to Google Cloud Logging as JSON from Java with SLF4j"
 date: 2026-03-06
 tags: ["java"]
-image: "/images/logback-cloudlogging.png"
+image: "/images/java/logback-cloudlogging.png"
 ---
 
 # How to log to Google Cloud (GCP) Logging as JSON from Java with SLF4j

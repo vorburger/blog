@@ -2,7 +2,7 @@
 title: "Gemini Fixed Audio Bug"
 date: 2026-02-05
 tags: ["ml"]
-image: "/images/gemini-fixed-audio-bug.png"
+image: "/images/ml/gemini-fixed-audio-bug.png"
 ---
 
 # Gemini Fixed Audio Bug

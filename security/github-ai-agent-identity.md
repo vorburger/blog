@@ -2,7 +2,7 @@
 title: "Giving My AI Agent Its Own GitHub Identity (Without Giving Up My YubiKey)"
 date: 2026-12-19
 tags: ["security", "ai"]
-image: "/images/github-ai-agent-identity.jpg"
+image: "/images/security/github-ai-agent-identity.jpg"
 ---
 
 # Giving My AI Agent Its Own GitHub Identity (Without Giving Up My YubiKey)

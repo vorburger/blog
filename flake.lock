@@ -1,16 +1,36 @@
 {
   "nodes": {
-    "nixpkgs": {
+    "lychee": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
       "locked": {
-        "lastModified": 1790822859,
-        "narHash": "sha256-69xHQhAeMAD2wDXO7T2pcOZIF9Sga2W+JkmY2a11Ops=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "c59305bab2065cfecc4944690d9eedbb56f3a9fa",
+        "dir": "flakes/lychee",
+        "lastModified": 1797803271,
+        "narHash": "sha256-k1fgh45yBu4dULqQX9jFGzDxbzN1RnBWzUWFFi0duo8=",
+        "owner": "vorburger",
+        "repo": "nixfiles",
+        "rev": "6d6e380ea474b2449d509a6b7ed44ad2855b06c9",
         "type": "github"
       },
       "original": {
-        "owner": "nixos",
+        "dir": "flakes/lychee",
+        "owner": "vorburger",
+        "repo": "nixfiles",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1795234589,
+        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
@@ -18,7 +38,7 @@
     },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "lychee": "lychee"
       }
     }
   },

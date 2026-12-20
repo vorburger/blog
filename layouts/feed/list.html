@@ -1,15 +1,28 @@
 {{ define "main" }}
     <div id="post-list">
-        {{ range (.Paginate (where .Site.RegularPages "Section" "in" (slice "conferences" "finance" "java" "linked-data" "linux" "ml" "networking" "plaintext" "security")).ByDate.Reverse).Pages.GroupByDate "2006" }}
+        {{- $paginator := .Paginate (where .Site.RegularPages "Section" "in" (slice "conferences" "finance" "java" "linked-data" "linux" "ml" "networking" "plaintext" "security")).ByDate.Reverse -}}
+        {{- $postIndex := 0 -}}
+        {{ range $paginator.Pages.GroupByDate "2006" }}
         <div class="year-group">
             <h2>{{ .Key }}</h2>
             {{ range .Pages }}
+            {{- $isLCP := and (eq $paginator.PageNumber 1) (eq $postIndex 0) -}}
+            {{- $postIndex = add $postIndex 1 -}}
             <article class="post-item">
                 <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
                 <div class="date">{{ .Date.Format "January 2, 2006" }}</div>
                 <div class="summary">
                     {{ if .Params.image }}
-                    <img src="{{ .Params.image | relURL }}" class="post-image" alt="{{ .Title }} image">
+                    {{- $res := resources.Get (strings.TrimPrefix "/" .Params.image) -}}
+                    {{- if and $res (ne $res.MediaType.SubType "svg") -}}
+                      {{- $img := $res -}}
+                      {{- if gt $res.Width 1200 -}}
+                        {{- $img = $res.Resize "1200x webp q82" -}}
+                      {{- end -}}
+                    <img src="{{ $img.RelPermalink }}" class="post-image" alt="{{ .Title }} image" width="{{ $img.Width }}" height="{{ $img.Height }}"{{ if $isLCP }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async">
+                    {{- else -}}
+                    <img src="{{ .Params.image | relURL }}" class="post-image" alt="{{ .Title }} image"{{ if $isLCP }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async">
+                    {{- end -}}
                     {{ end }}
                     <p>{{ .Summary }}</p>
                 </div>

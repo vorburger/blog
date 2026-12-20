@@ -2,7 +2,7 @@
 title: "AI gone loco"
 date: 2026-04-05
 tags: ["ml", "fun"]
-image: "/images/ai-gone-loco-mad.png"
+image: "/images/ml/ai-gone-loco-mad.png"
 ---
 
 # AI gone loco

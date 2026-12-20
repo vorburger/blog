@@ -2,13 +2,10 @@
 title: "Fedora Silverblue"
 date: 2022-08-16
 tags: ["linux"]
-image: "/images/silverblue.png"
+image: "/images/linux/silverblue.png"
 ---
 
 # Fedora Silverblue
-
-See also [remaining ToDo](https://github.com/vorburger/Notes/blob/master/ToDo/LOW-PRIORITY/silverblue.md) (private).
-
 
 ## OSTree
 

@@ -1,12 +1,27 @@
 {
-  inputs.nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+  description = "Michael Vorburger.ch Blog (v3)";
 
-  outputs = { self, nixpkgs }:
+  inputs = {
+    lychee.url = "github:vorburger/nixfiles?dir=flakes/lychee";
+  };
+
+  outputs =
+    { lychee, ... }:
     let
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      system = "x86_64-linux";
+      pkgs = lychee.inputs.nixpkgs.legacyPackages.${system};
     in
     {
-      devShells.x86_64-linux.default = pkgs.mkShell {
+      packages.${system} = {
+        inherit (lychee.packages.${system})
+          lychee
+          lychee-offline
+          lychee-site
+          ;
+      };
+
+      devShells.${system}.default = pkgs.mkShellNoCC {
+        inputsFrom = [ lychee.devShells.${system}.default ];
         packages = [ pkgs.hugo ];
       };
     };
