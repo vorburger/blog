@@ -44,7 +44,6 @@ exclude = [
   '^https://github\.com/creack/pty;$',
   '^https://www\.rkoucha\.fr/tech_corner/sigwinch\.html$',
   '^https://justcryptography\.com/key-length/$',
-  '^https://github\.com/vorburger/dotfiles/commit/525af85%60$',
   '^https://dev\.gnupg\.org/T6838$',
   '^https://play\.google\.com/store/apps/details\?id=co\.krypt\.kryptonite$',
 ]

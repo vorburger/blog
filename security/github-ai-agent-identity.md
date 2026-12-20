@@ -74,10 +74,7 @@ To respect these policies consistently across repositories without repeating ins
 
 ## Going Further (Local Hardening)
 
-If you're curious how I actually store, inject, and monitor the machine account's PAT without leaving plaintext tokens on disk (and why I removed the `gh` CLI entirely on my machines), see the companion post and reference docs:
-
-- [Hardening GitHub MCP on NixOS with ragenix and systemd](github-mcp-nixos-hardening.md)
-- [nixfiles.vorburger.ch/reference/github-mcp/](https://nixfiles.vorburger.ch/reference/github-mcp/)
+If you're curious how I actually store, inject, and monitor the machine account's PAT without leaving plaintext tokens on disk (and why I removed the `gh` CLI entirely on my machines), see the reference docs at [nixfiles.vorburger.ch/reference/github-mcp/](https://nixfiles.vorburger.ch/reference/github-mcp/).
 
 ## Final Thought
 
